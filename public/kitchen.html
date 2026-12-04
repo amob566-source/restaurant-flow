@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#121616">
+<title>Kitchen display</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Sora:wght@600;700&display=swap">
+<link rel="stylesheet" href="/css/app.css">
+</head>
+<body class="kitchen">
+<div id="gate"></div>
+<div id="app" class="hidden">
+  <header class="app-header">
+    <h1 class="k-title"><span data-icon="chef"></span>Kitchen</h1>
+    <nav class="app-nav" aria-label="Screens">
+      <a href="/staff"><span data-icon="table"></span>Floor</a>
+      <a href="/kitchen" aria-current="page"><span data-icon="chef"></span>Kitchen</a>
+    </nav>
+    <div class="seg" role="group" aria-label="Station" id="stations"></div>
+    <span class="spacer"></span>
+    <div class="seg" role="group" aria-label="View">
+      <button type="button" data-view="active" aria-pressed="true">To cook</button>
+      <button type="button" data-view="done" aria-pressed="false">Recently done</button>
+    </div>
+    <span class="conn" id="conn">Connecting…</span>
+  </header>
+  <p class="k-help">Tap a dish when it's ready to go out. It goes to the pass straight away, so it doesn't wait for the rest of the table. Tap <strong>All ready</strong> to clear a ticket.</p>
+  <main id="board"><div class="state"><div class="spinner"></div>Loading orders…</div></main>
+</div>
+<script src="/shared/money.js"></script>
+<script src="/shared/status.js"></script>
+<script src="/shared/allergens.js"></script>
+<script src="/js/art.js"></script>
+<script src="/js/common.js"></script>
+<script src="/js/dish-picker.js"></script>
+<script src="/js/kitchen.js"></script>
+</body>
+</html>

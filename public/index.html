@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RestaurantFlow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Sora:wght@600;700&display=swap">
+<link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<section class="hero start-hero">
+  <div class="hero-card">
+    <div class="brandmark" style="justify-content:center;font-size:1.375rem">RestaurantFlow</div>
+    <h1>Table ordering for busy restaurants</h1>
+    <p class="muted">Guests order by QR, servers order at the table, and every dish goes out as soon as it's ready.</p>
+  </div>
+  <img class="hero-dish a" src="/img/dishes/item-fishchips.jpg" alt="">
+  <img class="hero-dish b" src="/img/dishes/item-flatwhite.jpg" alt="">
+  <img class="hero-dish c" src="/img/dishes/item-curry.jpg" alt="">
+</section>
+<main class="start">
+  <div class="start-grid">
+    <a class="start-card" href="/menu?table=T01"><span class="start-ic" data-icon="phone"></span><strong>Guest menu (table T01)</strong>What a guest sees after scanning the table QR code: allergens, calories, options, call a server.</a>
+    <a class="start-card" href="/staff"><span class="start-ic" data-icon="table"></span><strong>Floor (servers)</strong>Tables, guest orders to check, taking orders, dishes ready to serve, payments.</a>
+    <a class="start-card" href="/kitchen"><span class="start-ic" data-icon="chef"></span><strong>Kitchen</strong>One screen per station. Tap each dish when it's ready.</a>
+    <a class="start-card" href="/admin"><span class="start-ic" data-icon="sliders"></span><strong>Admin</strong>Dishes, allergens, calories, options, tables and QR codes.</a>
+  </div>
+  <p class="small muted" style="margin-top:20px;text-align:center">Guests never need this page: their QR code opens the menu directly.</p>
+  <p class="small muted" style="margin-top:8px;text-align:center"><a href="/credits.html">Photo credits</a></p>
+</main>
+<script src="/js/art.js"></script>
+</body>
+</html>

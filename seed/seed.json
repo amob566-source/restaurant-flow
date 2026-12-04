@@ -1,0 +1,40 @@
+{
+  "settings": {
+    "restaurantName": "The Corner Kitchen (demo)"
+  },
+  "categories": [
+    { "id": "cat-starters", "name": "Starters", "sortOrder": 1 },
+    { "id": "cat-mains", "name": "Mains", "sortOrder": 2 },
+    { "id": "cat-sides", "name": "Sides", "sortOrder": 3 },
+    { "id": "cat-desserts", "name": "Desserts", "sortOrder": 4 },
+    { "id": "cat-drinks", "name": "Drinks", "sortOrder": 5 }
+  ],
+  "items": [
+    { "id": "item-soup", "categoryId": "cat-starters", "name": "Soup of the day", "description": "Ask staff for today's soup. Served with sourdough and butter.", "priceInMinorUnits": 650, "available": true },
+    { "id": "item-calamari", "categoryId": "cat-starters", "name": "Salt & pepper calamari", "description": "Crispy squid, lemon, garlic aioli.", "priceInMinorUnits": 795, "available": true },
+    { "id": "item-halloumi", "categoryId": "cat-starters", "name": "Grilled halloumi", "description": "Chilli honey, pomegranate, mint.", "priceInMinorUnits": 725, "available": true },
+    { "id": "item-fishchips", "categoryId": "cat-mains", "name": "Beer-battered fish & chips", "description": "Haddock, thick-cut chips, mushy peas, tartare sauce.", "priceInMinorUnits": 1595, "available": true },
+    { "id": "item-burger", "categoryId": "cat-mains", "name": "Classic beef burger", "description": "Cheddar, pickles, burger sauce, brioche bun, skin-on fries.", "priceInMinorUnits": 1450, "available": true },
+    { "id": "item-pie", "categoryId": "cat-mains", "name": "Chicken & leek pie", "description": "Shortcrust pastry, buttery mash, gravy.", "priceInMinorUnits": 1525, "available": true },
+    { "id": "item-curry", "categoryId": "cat-mains", "name": "Chickpea & spinach curry", "description": "Basmati rice, mango chutney, poppadom. Vegan.", "priceInMinorUnits": 1295, "available": true },
+    { "id": "item-steak", "categoryId": "cat-mains", "name": "8oz sirloin steak", "description": "Peppercorn sauce, grilled tomato, chips.", "priceInMinorUnits": 2450, "available": false },
+    { "id": "item-fries", "categoryId": "cat-sides", "name": "Skin-on fries", "description": "Sea salt.", "priceInMinorUnits": 395, "available": true },
+    { "id": "item-salad", "categoryId": "cat-sides", "name": "House salad", "description": "Mixed leaves, cucumber, radish, house dressing.", "priceInMinorUnits": 450, "available": true },
+    { "id": "item-onionrings", "categoryId": "cat-sides", "name": "Onion rings", "description": "Beer batter.", "priceInMinorUnits": 425, "available": true },
+    { "id": "item-toffee", "categoryId": "cat-desserts", "name": "Sticky toffee pudding", "description": "Toffee sauce, vanilla ice cream.", "priceInMinorUnits": 695, "available": true },
+    { "id": "item-brownie", "categoryId": "cat-desserts", "name": "Chocolate brownie", "description": "Warm, with salted caramel ice cream.", "priceInMinorUnits": 650, "available": true },
+    { "id": "item-cola", "categoryId": "cat-drinks", "name": "Cola", "description": "330ml can.", "priceInMinorUnits": 295, "available": true },
+    { "id": "item-lemonade", "categoryId": "cat-drinks", "name": "Homemade lemonade", "description": "Fresh lemon, mint.", "priceInMinorUnits": 375, "available": true },
+    { "id": "item-tea", "categoryId": "cat-drinks", "name": "Pot of tea", "description": "English breakfast or peppermint.", "priceInMinorUnits": 275, "available": true },
+    { "id": "item-flatwhite", "categoryId": "cat-drinks", "name": "Flat white", "description": "Double espresso, steamed milk.", "priceInMinorUnits": 325, "available": true }
+  ],
+  "tables": [
+    { "id": "T01", "displayName": "Table 1", "active": true },
+    { "id": "T02", "displayName": "Table 2", "active": true },
+    { "id": "T03", "displayName": "Table 3", "active": true },
+    { "id": "T04", "displayName": "Table 4", "active": true },
+    { "id": "T05", "displayName": "Table 5", "active": true },
+    { "id": "T06", "displayName": "Window table", "active": true },
+    { "id": "T07", "displayName": "Garden 1", "active": false }
+  ]
+}

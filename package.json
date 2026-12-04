@@ -1,0 +1,17 @@
+{
+  "name": "restaurantflow",
+  "version": "0.3.0",
+  "private": true,
+  "description": "Table ordering for casual restaurants: guest QR + server ordering, kitchen stations, table bills. Node built-ins only.",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.js",
+    "start:classic": "node --env-file-if-exists=.env --env-file=config/classic.env server.js",
+    "reset-data": "node -e \"require('fs').rmSync('data-noodle/db.json',{force:true});console.log('Demo data will be re-seeded on next start.')\"",
+    "reset-classic": "node -e \"require('fs').rmSync('data/db.json',{force:true});console.log('Classic demo data will be re-seeded on next start.')\"",
+    "check": "node --check server.js && node --check server/store.js && node --check server/orders.js && node --check server/visits.js && node --check server/menu.js",
+    "test": "node tools/api-test.js"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

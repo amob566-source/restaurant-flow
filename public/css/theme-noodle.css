@@ -1,0 +1,77 @@
+/* "Noodle bar" theme: loaded after app.css when the server starts with THEME=noodle.
+   Japanese noodle-bar look: white and warm paper, black type, one strong red, square corners, thin rules,
+   lowercase headings, numbered dishes. All values are estimated from general knowledge of the style;
+   no real brand's site was measured, and no brand name, logo, text or photo is used. */
+:root {
+  --teal: #C8102E; --teal-hover: #A50D26; --teal-brand: #C8102E; --teal-ink: #FFFFFF;
+  --teal-text: #B00E29; --teal-border: #141414; --teal-soft: #F3EFE7;
+  --ink: #1C1C1C; --ink-strong: #000000; --muted: #5A5752;
+  --bg-alt: #F3EFE7; --line: #D9D3C8;
+  --shadow: none; --radius: 0px; --radius-lg: 0px;
+  --font-display: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  --font-body: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+}
+h1, h2, h3, .brandmark, .btn, .pill, .menu-item .name { text-transform: lowercase; }
+h1, h2, h3 { font-weight: 800; letter-spacing: -0.02em; }
+
+/* square everything */
+.btn, .btn-pill, .pill, .table-pill, .stepper, .stepper button, .icon-btn, .badge, .count-chip, .add-fab,
+dialog, .start-ic, .state-art, .status-art, .tracker .dot, .pill-img, .dish, .dish.mini,
+.k-ticket, .k-col h2 .count { border-radius: 0; }
+
+.btn:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, .pill:focus-visible,
+.add-fab:focus-visible { outline: 3px solid #141414; outline-offset: 2px; }
+body.kitchen .btn:focus-visible { outline-color: #FFFFFF; }
+.brandmark { font-weight: 800; font-size: 1.0625rem; }
+.brandmark::before { clip-path: none; border-radius: 50%; width: 18px; height: 18px; }
+
+/* customer menu */
+.cust-header { border-bottom: 2px solid #141414; }
+.table-pill { background: #141414; color: #fff; }
+.cat-pills { gap: 18px; }
+.cat-pills .pill { border: 0; border-bottom: 4px solid transparent; background: transparent; padding: 6px 0; }
+.cat-pills .pill.active { background: transparent; color: var(--ink-strong); border-bottom-color: var(--teal-brand); }
+.pill-img, .hero-dish, .photo-note { display: none; }
+.hero { justify-content: flex-start; min-height: 0; padding: 34px 16px 30px; background: var(--teal-brand); }
+.hero-card { background: transparent; text-align: left; padding: 0; width: 100%; max-width: 688px; margin: 0 auto; color: #fff; }
+.hero-card h1 { color: #fff; font-size: 2.5rem; line-height: 1.02; margin: 8px 0; max-width: 9em; }
+.hero-card .muted, .hero-kicker { color: #fff; }
+.menu-section h2 { font-size: 1.875rem; border-bottom: 3px solid #141414; padding-bottom: 6px; margin-top: 18px; }
+.cust-main .menu-item .name { font-weight: 800; font-size: 1.125rem; }
+.add-fab { background: var(--teal); right: -8px; bottom: -12px; }
+.cust-main .notice-allergy { border-left-width: 6px; }
+
+/* staff, admin, start */
+.app-header { border-bottom: 2px solid #141414; }
+.notice-demo { background: #141414; }
+.notice-demo strong { color: #fff; }
+.order-card { border-radius: 0; }
+.start-hero .hero-card { text-align: center; }
+.start-hero { justify-content: center; }
+.start-hero .brandmark { color: #fff; }
+.start-hero .brandmark::before { background: #fff; }
+.start-hero .hero-card h1 { margin-left: auto; margin-right: auto; }
+.start .photo-credits, .start a[href="/credits.html"] { display: none; }
+.start-card { border: 2px solid #141414; border-radius: 0; }
+.start-ic { background: #141414; color: #fff; }
+
+/* kitchen: keep dark and large; lift red-on-dark text for contrast */
+.k-ticket li .qty { color: #FF7A85; }
+.k-col.st-accepted h2 { border-color: #5FD0C0; }
+
+/* version 2 parts */
+.chip-check span, .flag, .dish-status, .t-card, .pad-item, .opt-group, .alert, .allergy-box, .group-card, .pass-group, .k-allergy, .conflict, .opt-rule { border-radius: 0; }
+.chip-check input:checked + span { background: #141414; border-color: #141414; }
+.t-card.seated, .pass-group { box-shadow: none; border-color: #141414; }
+.t-card.urgent { border-color: var(--teal); box-shadow: 0 0 0 3px #F6D5DA; }
+.t-name, .tv-head h2, .pad-head h2 { text-transform: lowercase; }
+.service-note { border-left-color: var(--teal-brand); color: var(--ink); }
+.diet { border-radius: 0; }
+.bill { border-top-color: #141414; }
+.flag-check { background: #141414; }
+.cust-header .btn-plain { border-color: #141414; }
+
+/* Count chip: --teal-ink is white in this theme, so give the chip its own colours. */
+.count-chip { background: #fff; color: var(--teal); font-weight: 700; }
+.chip-check input:focus-visible + span, .t-card:focus-visible { outline-color: #141414; }
+.tracker li.current::before, .tracker li.current .dot { outline-color: #141414; }

@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Floor · Tables</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Sora:wght@600;700&display=swap">
+<link rel="stylesheet" href="/css/app.css">
+</head>
+<body class="staff">
+<div id="gate"></div>
+<div id="app" class="hidden">
+  <header class="app-header">
+    <div class="brandmark" id="rest-name">RestaurantFlow</div>
+    <nav class="app-nav" aria-label="Screens">
+      <a href="/staff" aria-current="page"><span data-icon="table"></span>Floor</a>
+      <a href="/kitchen"><span data-icon="chef"></span>Kitchen</a>
+      <a href="/admin"><span data-icon="sliders"></span>Admin</a>
+    </nav>
+    <span class="spacer"></span>
+    <label class="server-name"><span class="sr-only">Your name</span><input id="server-name" type="text" maxlength="40" placeholder="Your name"></label>
+    <button class="btn btn-plain" id="sound-btn" type="button" aria-pressed="false">Sound off</button>
+    <span class="conn" id="conn">Connecting…</span>
+  </header>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" data-tab="floor"><span data-icon="table"></span>Tables</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="pass"><span data-icon="bell"></span>Ready to serve <span id="pass-count"></span></button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="avail"><span data-icon="dish"></span>Sold out</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="closed"><span data-icon="receipt"></span>Closed bills</button>
+  </div>
+
+  <div id="alerts" class="alerts" aria-live="polite"></div>
+
+  <main class="page">
+    <section id="panel-floor" role="tabpanel">
+      <div class="toolbar">
+        <span class="muted small" id="floor-summary"></span>
+        <span class="spacer"></span>
+        <button class="btn btn-outline" id="takeaway-btn" type="button"><span data-icon="bag"></span>New takeaway</button>
+      </div>
+      <div id="floor" class="floor"><div class="state"><div class="spinner"></div>Loading tables…</div></div>
+    </section>
+    <section id="panel-pass" class="hidden" role="tabpanel">
+      <p class="muted" style="margin-bottom:12px">Dishes the kitchen has marked ready. Take them to the table, then tap <strong>Served</strong>. Oldest first.</p>
+      <div id="pass"></div>
+    </section>
+    <section id="panel-avail" class="hidden" role="tabpanel">
+      <p class="muted" style="margin-bottom:12px">Tap to switch a dish between available and sold out. Guests and servers can't order sold-out dishes. Edit dishes in <a href="/admin">Admin</a>.</p>
+      <div id="avail"></div>
+    </section>
+    <section id="panel-closed" class="hidden" role="tabpanel">
+      <div id="closed"><div class="state"><div class="spinner"></div>Loading…</div></div>
+    </section>
+  </main>
+</div>
+
+<!-- Table: rounds, dishes, bill -->
+<dialog id="table-dlg" class="wide" aria-labelledby="tv-title">
+  <div id="table-body"></div>
+</dialog>
+
+<!-- Seat a table / edit covers + allergies -->
+<dialog id="seat-dlg" aria-labelledby="seat-title" data-sticky>
+  <form id="seat-form">
+    <div class="dlg-body">
+      <h2 id="seat-title">Seat table</h2>
+      <div class="field" id="covers-field" style="margin-top:12px">
+        <label>How many people?</label>
+        <div class="stepper">
+          <button type="button" id="cov-minus" aria-label="Fewer people">−</button>
+          <output id="cov-out">2</output>
+          <button type="button" id="cov-plus" aria-label="More people">+</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Ask the table: does anyone have a food allergy or intolerance?</label>
+        <div class="radio-row">
+          <label><input type="radio" name="has" value="no"> Asked — no allergies</label>
+          <label><input type="radio" name="has" value="yes"> Yes, allergy</label>
+        </div>
+      </div>
+      <div id="seat-allergy" class="hidden">
+        <fieldset class="chip-set"><legend>Allergens</legend><div id="seat-allergens"></div></fieldset>
+        <div class="field"><label for="seat-note">Details</label><input id="seat-note" type="text" maxlength="200" placeholder="e.g. severe nut allergy, carries an EpiPen"></div>
+        <p class="notice notice-allergy">Follow your allergy procedure: check every dish with the kitchen or a manager. The app is not an allergy-safety system.</p>
+      </div>
+      <p class="notice notice-error hidden" id="seat-error" role="alert" style="margin-top:12px"></p>
+    </div>
+    <div class="dlg-actions">
+      <button class="btn btn-plain" type="button" data-close>Cancel</button>
+      <button class="btn btn-lg" type="submit" id="seat-submit">Open table</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Order pad -->
+<dialog id="pad-dlg" class="full" aria-labelledby="pad-title" data-sticky>
+  <div class="pad">
+    <div class="pad-head">
+      <h2 id="pad-title">Add order</h2>
+      <span id="pad-allergy"></span>
+      <span class="spacer"></span>
+      <button class="btn btn-plain" type="button" id="pad-close">Close</button>
+    </div>
+    <div class="pad-body">
+      <div class="pad-menu">
+        <div class="pad-search"><input id="pad-search" type="search" placeholder="Dish number or name, then Enter (e.g. 13)" aria-label="Find a dish"></div>
+        <nav class="pad-cats" id="pad-cats"></nav>
+        <div id="pad-items" class="pad-items"></div>
+      </div>
+      <aside class="pad-draft">
+        <h3>This round</h3>
+        <div id="pad-lines"></div>
+        <div class="totals"><span>Round total</span><span id="pad-total">£0.00</span></div>
+        <p class="notice notice-error hidden" id="pad-error" role="alert"></p>
+        <button class="btn btn-lg btn-block" id="pad-send" type="button" disabled>Send to kitchen</button>
+      </aside>
+    </div>
+  </div>
+</dialog>
+
+<!-- Dish options (pad) -->
+<dialog id="opt-dlg" aria-labelledby="opt-title">
+  <form id="opt-form">
+    <div class="dlg-body">
+      <div class="dlg-head">
+        <div><h2 id="opt-title"></h2><p class="small muted" id="opt-facts"></p></div>
+        <button class="icon-btn" type="button" data-close aria-label="Close">×</button>
+      </div>
+      <p class="notice notice-error hidden" id="opt-warn"></p>
+      <div id="opt-body"></div>
+      <div class="field">
+        <label>Quantity</label>
+        <div class="stepper">
+          <button type="button" id="opt-minus" aria-label="Decrease">−</button>
+          <output id="opt-qty">1</output>
+          <button type="button" id="opt-plus" aria-label="Increase">+</button>
+        </div>
+      </div>
+      <div class="field"><label for="opt-note">Note for the kitchen</label><input id="opt-note" type="text" maxlength="140"></div>
+      <p class="notice notice-error hidden" id="opt-error" role="alert"></p>
+    </div>
+    <div class="dlg-actions">
+      <button class="btn btn-lg" type="submit" id="opt-add">Add</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Take payment -->
+<dialog id="pay-dlg" aria-labelledby="pay-title">
+  <form id="pay-form">
+    <div class="dlg-body">
+      <h2 id="pay-title">Take payment</h2>
+      <p class="muted" id="pay-sub" style="margin:4px 0 12px"></p>
+      <div class="split-row">
+        <span>Split equally between</span>
+        <div class="stepper">
+          <button type="button" id="split-minus" aria-label="Fewer people">−</button>
+          <output id="split-n">1</output>
+          <button type="button" id="split-plus" aria-label="More people">+</button>
+        </div>
+        <button class="btn btn-plain" type="button" id="split-use"></button>
+      </div>
+      <div class="pay-grid">
+        <div class="field"><label for="pay-amount">Amount for the bill (£)</label><input id="pay-amount" type="text" inputmode="decimal" required></div>
+        <div class="field"><label for="pay-tip">Tip (£)</label><input id="pay-tip" type="text" inputmode="decimal" placeholder="0.00"></div>
+      </div>
+      <fieldset class="field" style="border:0;padding:0;margin:0 0 6px">
+        <legend style="font-weight:600;margin-bottom:6px">Paid by</legend>
+        <div class="radio-row">
+          <label><input type="radio" name="method" value="card" checked> Card</label>
+          <label><input type="radio" name="method" value="cash"> Cash</label>
+          <label><input type="radio" name="method" value="other"> Other</label>
+        </div>
+      </fieldset>
+      <p class="hint">Take the payment on your card machine or in cash first, then record it here. No card details are entered in this app. Tips go to the team.</p>
+      <p class="notice notice-error hidden" id="pay-error" role="alert" style="margin-top:10px"></p>
+    </div>
+    <div class="dlg-actions">
+      <button class="btn btn-plain" type="button" data-close>Cancel</button>
+      <button class="btn btn-lg" type="submit">Record payment</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Reason (cancel order, remove dish, close unpaid) -->
+<dialog id="reason-dlg" aria-labelledby="reason-title">
+  <form id="reason-form">
+    <div class="dlg-body">
+      <h2 id="reason-title">Reason</h2>
+      <p class="muted" id="reason-sub" style="margin:4px 0 12px"></p>
+      <div class="field">
+        <label for="reason-preset">Reason</label>
+        <select id="reason-preset"></select>
+      </div>
+      <div class="field">
+        <label for="reason-text">Details <span class="muted">(required for "Other")</span></label>
+        <input id="reason-text" type="text" maxlength="200">
+      </div>
+      <p class="notice notice-error hidden" id="reason-error" role="alert"></p>
+    </div>
+    <div class="dlg-actions">
+      <button class="btn btn-plain" type="button" data-close>Go back</button>
+      <button class="btn btn-danger btn-lg" type="submit" id="reason-ok">Confirm</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="/shared/money.js"></script>
+<script src="/shared/status.js"></script>
+<script src="/shared/allergens.js"></script>
+<script src="/js/art.js"></script>
+<script src="/js/common.js"></script>
+<script src="/js/dish-picker.js"></script>
+<script src="/js/staff.js"></script>
+</body>
+</html>

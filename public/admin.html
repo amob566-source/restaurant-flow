@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Admin · Menu &amp; tables</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Sora:wght@600;700&display=swap">
+<link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<div id="gate"></div>
+<div id="app" class="hidden">
+  <header class="app-header">
+    <div class="brandmark" id="rest-name">RestaurantFlow</div>
+    <nav class="app-nav" aria-label="Screens">
+      <a href="/staff"><span data-icon="table"></span>Floor</a>
+      <a href="/kitchen"><span data-icon="chef"></span>Kitchen</a>
+      <a href="/admin" aria-current="page"><span data-icon="sliders"></span>Admin</a>
+    </nav>
+  </header>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" data-tab="menu"><span data-icon="dish"></span>Menu</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="options"><span data-icon="sliders"></span>Dish options</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="tables"><span data-icon="qr"></span>Tables &amp; QR codes</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="settings"><span data-icon="sliders"></span>Settings</button>
+  </div>
+  <main class="page" id="admin-main">
+    <section id="panel-menu">
+      <div class="admin-section">
+        <div class="toolbar"><h2>Dishes</h2><span class="spacer"></span><button class="btn" type="button" id="add-item"><span data-icon="plus"></span>Add dish</button></div>
+        <p class="muted small" style="margin-bottom:8px">Allergens and calories show on the guest menu next to each dish. Dishes marked "not entered" tell guests to ask staff.</p>
+        <div id="item-tables"></div>
+      </div>
+      <div class="admin-section">
+        <h2>Categories</h2>
+        <table class="edit-table">
+          <thead><tr><th>Name</th><th>Sort order</th><th>Dishes</th><th></th></tr></thead>
+          <tbody id="cat-rows"></tbody>
+        </table>
+        <form class="toolbar" id="cat-add" style="margin-top:10px">
+          <input type="text" name="name" placeholder="New category name" maxlength="60" required style="max-width:280px" aria-label="New category name">
+          <input type="number" name="sortOrder" placeholder="Sort" min="0" max="999" class="num-input" aria-label="Sort order">
+          <button class="btn" type="submit">Add category</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="panel-options" class="hidden">
+      <div class="admin-section">
+        <div class="toolbar"><h2>Dish options</h2><span class="spacer"></span><button class="btn" type="button" id="add-group"><span data-icon="plus"></span>Add option group</button></div>
+        <p class="muted small" style="margin-bottom:10px">Option groups like "spice level" or "add extras". Attach them to dishes in the dish editor. An option can cost extra and can add allergens (e.g. "add egg" adds egg).</p>
+        <div id="group-list"></div>
+      </div>
+    </section>
+
+    <section id="panel-tables" class="hidden">
+      <div class="admin-section">
+        <h2>Tables</h2>
+        <table class="edit-table">
+          <thead><tr><th>ID</th><th>Display name</th><th>Seats</th><th>QR ordering on</th><th></th></tr></thead>
+          <tbody id="table-rows"></tbody>
+        </table>
+        <form class="toolbar" id="table-add" style="margin-top:10px">
+          <input type="text" name="id" placeholder="ID, e.g. T08" maxlength="12" required class="num-input" style="max-width:130px" aria-label="Table ID">
+          <input type="text" name="displayName" placeholder="Display name, e.g. Table 8" maxlength="40" required style="max-width:260px" aria-label="Display name">
+          <input type="number" name="seats" placeholder="Seats" min="1" max="40" class="num-input" aria-label="Seats">
+          <button class="btn" type="submit">Add table</button>
+        </form>
+      </div>
+      <div class="admin-section" id="qr-print">
+        <h2>Table QR codes</h2>
+        <div class="panel no-print" style="margin:10px 0 14px">
+          <div class="field">
+            <label for="base-url">Address phones will open</label>
+            <input id="base-url" type="url" placeholder="http://192.168.1.20:3000">
+            <p class="hint" id="base-hint"></p>
+          </div>
+          <div class="toolbar">
+            <button class="btn" type="button" id="print-btn"><span data-icon="printer"></span>Print QR codes</button>
+            <span class="muted small">Only tables with QR ordering on are shown. Print on card and laminate.</span>
+          </div>
+          <p class="notice notice-error hidden" id="qr-error" role="alert"></p>
+        </div>
+        <div class="qr-grid" id="qr-grid"></div>
+      </div>
+    </section>
+
+    <section id="panel-settings" class="hidden">
+      <div class="admin-section">
+        <h2>Restaurant</h2>
+        <form id="settings-form" class="panel" style="margin-top:10px;max-width:640px">
+          <div class="field"><label for="set-name">Restaurant name</label><input id="set-name" type="text" name="restaurantName" maxlength="80" required></div>
+          <div class="field"><label for="set-service">Service note on the menu</label><input id="set-service" type="text" name="serviceNote" maxlength="300">
+            <p class="hint">E.g. how food arrives: "Dishes come to your table as soon as each one is ready."</p></div>
+          <div class="field"><label for="set-demo">Demo notice</label><input id="set-demo" type="text" name="demoNotice" maxlength="300">
+            <p class="hint">Shown at the top of the guest menu. Empty it once the real menu, allergens and calories are entered.</p></div>
+          <div class="field"><label for="set-pay">Guests pay from their phone</label>
+            <select id="set-pay" name="onlinePayment">
+              <option value="demo">On (demo payments, no real money)</option>
+              <option value="off">Off (guests pay their server)</option>
+            </select>
+            <p class="hint">Shows a "Pay now" button on the guest's bill. Real card payments need a payment provider account (e.g. Stripe), not set up yet.</p></div>
+          <button class="btn" type="submit">Save settings</button>
+        </form>
+      </div>
+      <div class="admin-section">
+        <h2>Kitchen stations</h2>
+        <p id="stations-info" class="muted"></p>
+      </div>
+      <div class="admin-section">
+        <h2>System</h2>
+        <p id="sys-info" class="muted"></p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Dish editor -->
+<dialog id="item-dlg" class="wide" aria-labelledby="item-dlg-title">
+  <form id="item-form">
+    <div class="dlg-body">
+      <div class="dlg-head"><h2 id="item-dlg-title">Edit dish</h2><button class="icon-btn" type="button" data-close aria-label="Close">×</button></div>
+      <div class="form-grid">
+        <div class="field span2"><label for="it-name">Name <span class="muted">(start with a number for quick ordering, e.g. "13 chilli beef ramen")</span></label><input id="it-name" name="name" type="text" maxlength="80" required></div>
+        <div class="field span2"><label for="it-desc">Description</label><input id="it-desc" name="description" type="text" maxlength="300"></div>
+        <div class="field"><label for="it-cat">Category</label><select id="it-cat" name="categoryId"></select></div>
+        <div class="field"><label for="it-station">Kitchen station</label><select id="it-station" name="station"></select></div>
+        <div class="field"><label for="it-price">Price (£)</label><input id="it-price" name="price" type="text" inputmode="decimal" required placeholder="0.00"></div>
+        <div class="field"><label for="it-kcal">Calories per portion (kcal)</label><input id="it-kcal" name="kcal" type="number" min="0" max="10000" placeholder="e.g. 640"></div>
+        <div class="field span2">
+          <label class="check-line"><input type="checkbox" name="available"> On sale</label>
+          <label class="check-line"><input type="checkbox" name="vegetarian"> Vegetarian</label>
+          <label class="check-line"><input type="checkbox" name="vegan"> Vegan</label>
+        </div>
+      </div>
+      <fieldset class="chip-set">
+        <legend>Allergens (the 14 UK allergens)</legend>
+        <div class="radio-row" style="margin-bottom:10px">
+          <label><input type="radio" name="alMode" value="set" checked> Entered</label>
+          <label><input type="radio" name="alMode" value="unknown"> Not entered yet</label>
+        </div>
+        <div id="it-allergens"></div>
+        <p class="hint">Ticking none and choosing "Entered" tells guests the dish contains none of the 14 allergens. Check recipes with your supplier sheets.</p>
+      </fieldset>
+      <fieldset class="chip-set">
+        <legend>Option groups for this dish</legend>
+        <div id="it-groups"></div>
+      </fieldset>
+      <p class="notice notice-error hidden" id="item-error" role="alert"></p>
+    </div>
+    <div class="dlg-actions">
+      <button class="btn btn-danger" type="button" id="item-delete">Delete dish</button>
+      <button class="btn btn-plain" type="button" data-close>Cancel</button>
+      <button class="btn btn-lg" type="submit">Save dish</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Option group editor -->
+<dialog id="group-dlg" class="wide" aria-labelledby="group-dlg-title">
+  <form id="group-form">
+    <div class="dlg-body">
+      <div class="dlg-head"><h2 id="group-dlg-title">Option group</h2><button class="icon-btn" type="button" data-close aria-label="Close">×</button></div>
+      <div class="form-grid">
+        <div class="field span2"><label for="g-name">Name guests see, e.g. "spice level"</label><input id="g-name" type="text" maxlength="40" required></div>
+        <div class="field"><label for="g-min">Guests must choose at least</label><input id="g-min" type="number" min="0" max="10" value="0"></div>
+        <div class="field"><label for="g-max">and at most</label><input id="g-max" type="number" min="1" max="10" value="1"></div>
+      </div>
+      <p class="hint" style="margin-bottom:10px">At least 1 and at most 1 = a required single choice. At least 0 = optional.</p>
+      <table class="edit-table opt-table"><thead><tr><th>Option</th><th>Price change (£)</th><th>Adds allergens</th><th></th></tr></thead><tbody id="g-options"></tbody></table>
+      <button class="btn btn-plain" type="button" id="g-add-option" style="margin-top:8px">+ Add option</button>
+      <p class="notice notice-error hidden" id="group-error" role="alert" style="margin-top:10px"></p>
+    </div>
+    <div class="dlg-actions">
+      <button class="btn btn-danger" type="button" id="group-delete">Delete group</button>
+      <button class="btn btn-plain" type="button" data-close>Cancel</button>
+      <button class="btn btn-lg" type="submit">Save group</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="/shared/money.js"></script>
+<script src="/shared/status.js"></script>
+<script src="/shared/allergens.js"></script>
+<script src="/js/art.js"></script>
+<script src="/js/common.js"></script>
+<script src="/js/admin.js"></script>
+</body>
+</html>

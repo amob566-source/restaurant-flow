@@ -1,0 +1,105 @@
+{
+  "settings": {
+    "restaurantName": "Noodle Bench (demo)",
+    "demoNotice": "Demo menu: dishes, prices, allergens and calories are made-up examples, not real nutrition or allergy data.",
+    "serviceNote": "Dishes are cooked fresh and come to your table as soon as each one is ready, so they may not all arrive together.",
+    "stations": [
+      { "id": "wok", "name": "wok & noodles" },
+      { "id": "grill", "name": "grill & fryer" },
+      { "id": "cold", "name": "cold & desserts" },
+      { "id": "bar", "name": "drinks" }
+    ]
+  },
+  "modifierGroups": [
+    { "id": "mg-spice", "name": "spice level", "min": 1, "max": 1, "options": [
+      { "id": "o-mild", "name": "mild", "priceDelta": 0, "allergens": [] },
+      { "id": "o-medium", "name": "medium", "priceDelta": 0, "allergens": [] },
+      { "id": "o-hot", "name": "hot", "priceDelta": 0, "allergens": [] }
+    ] },
+    { "id": "mg-extras", "name": "add extras", "min": 0, "max": 4, "options": [
+      { "id": "o-egg", "name": "soft-boiled egg", "priceDelta": 100, "allergens": ["eggs"] },
+      { "id": "o-noodles", "name": "extra noodles", "priceDelta": 150, "allergens": ["gluten"] },
+      { "id": "o-chillioil", "name": "chilli oil", "priceDelta": 50, "allergens": ["sesame"] },
+      { "id": "o-greens", "name": "extra greens", "priceDelta": 100, "allergens": [] }
+    ] },
+    { "id": "mg-leaveout", "name": "leave out", "min": 0, "max": 4, "options": [
+      { "id": "o-no-onion", "name": "no spring onion", "priceDelta": 0, "allergens": [] },
+      { "id": "o-no-coriander", "name": "no coriander", "priceDelta": 0, "allergens": [] },
+      { "id": "o-no-chilli", "name": "no fresh chilli", "priceDelta": 0, "allergens": [] },
+      { "id": "o-no-sesame", "name": "no sesame seeds", "priceDelta": 0, "allergens": [] }
+    ] },
+    { "id": "mg-sauce", "name": "curry sauce", "min": 1, "max": 1, "options": [
+      { "id": "o-sauce-top", "name": "sauce on top", "priceDelta": 0, "allergens": [] },
+      { "id": "o-sauce-side", "name": "sauce on the side", "priceDelta": 0, "allergens": [] }
+    ] },
+    { "id": "mg-base", "name": "base", "min": 1, "max": 1, "options": [
+      { "id": "o-white-rice", "name": "sticky white rice", "priceDelta": 0, "allergens": [] },
+      { "id": "o-brown-rice", "name": "brown rice", "priceDelta": 0, "allergens": [] },
+      { "id": "o-swap-noodles", "name": "swap to noodles", "priceDelta": 100, "allergens": ["gluten", "eggs"] }
+    ] },
+    { "id": "mg-dip", "name": "dip", "min": 1, "max": 1, "options": [
+      { "id": "o-dip-soy", "name": "soy & vinegar", "priceDelta": 0, "allergens": [] },
+      { "id": "o-dip-chilli", "name": "chilli dip", "priceDelta": 0, "allergens": [] }
+    ] },
+    { "id": "mg-mochi", "name": "flavours", "min": 1, "max": 1, "options": [
+      { "id": "o-mochi-mix", "name": "one of each", "priceDelta": 0, "allergens": [] },
+      { "id": "o-mochi-mango", "name": "all mango", "priceDelta": 0, "allergens": [] },
+      { "id": "o-mochi-matcha", "name": "all matcha", "priceDelta": 0, "allergens": [] }
+    ] },
+    { "id": "mg-ice", "name": "ice", "min": 1, "max": 1, "options": [
+      { "id": "o-ice", "name": "with ice", "priceDelta": 0, "allergens": [] },
+      { "id": "o-no-ice", "name": "no ice", "priceDelta": 0, "allergens": [] }
+    ] }
+  ],
+  "categories": [
+    { "id": "cat-small", "name": "small plates", "sortOrder": 1 },
+    { "id": "cat-ramen", "name": "ramen", "sortOrder": 2 },
+    { "id": "cat-curry", "name": "curry", "sortOrder": 3 },
+    { "id": "cat-wok", "name": "noodles & rice", "sortOrder": 4 },
+    { "id": "cat-sweet", "name": "sweet", "sortOrder": 5 },
+    { "id": "cat-drinks", "name": "drinks", "sortOrder": 6 }
+  ],
+  "items": [
+    { "id": "item-nb-gyoza", "categoryId": "cat-small", "name": "01 pork gyoza", "description": "Five pan-fried dumplings with a dip.", "priceInMinorUnits": 695, "available": true,
+      "kcal": 320, "allergens": ["gluten", "soya", "sesame"], "tags": [], "station": "grill", "modifierGroupIds": ["mg-dip"] },
+    { "id": "item-nb-edamame", "categoryId": "cat-small", "name": "02 salted edamame", "description": "Warm soy beans in the pod with sea salt.", "priceInMinorUnits": 450, "available": true,
+      "kcal": 190, "allergens": ["soya"], "tags": ["vegan", "vegetarian"], "station": "grill", "modifierGroupIds": [] },
+    { "id": "item-nb-bao", "categoryId": "cat-small", "name": "03 mushroom bao", "description": "Two steamed buns, glazed mushrooms, pickled cucumber.", "priceInMinorUnits": 675, "available": true,
+      "kcal": 340, "allergens": ["gluten", "soya", "sesame"], "tags": ["vegan", "vegetarian"], "station": "grill", "modifierGroupIds": ["mg-leaveout"] },
+    { "id": "item-nb-chickenramen", "categoryId": "cat-ramen", "name": "11 chicken shoyu ramen", "description": "Noodles in soy chicken broth, grilled chicken, half egg, spring onion.", "priceInMinorUnits": 1350, "available": true,
+      "kcal": 640, "allergens": ["gluten", "eggs", "soya", "sesame", "celery"], "tags": [], "station": "wok", "modifierGroupIds": ["mg-extras", "mg-leaveout"] },
+    { "id": "item-nb-misoramen", "categoryId": "cat-ramen", "name": "12 miso vegetable ramen", "description": "Noodles in miso broth, tofu, greens, sweetcorn.", "priceInMinorUnits": 1275, "available": true,
+      "kcal": 560, "allergens": ["gluten", "soya", "sesame", "celery"], "tags": ["vegan", "vegetarian"], "station": "wok", "modifierGroupIds": ["mg-extras", "mg-leaveout"] },
+    { "id": "item-nb-chilliramen", "categoryId": "cat-ramen", "name": "13 chilli beef ramen", "description": "Noodles in spiced broth, sliced beef, fresh chilli, coriander.", "priceInMinorUnits": 1495, "available": true,
+      "kcal": 690, "allergens": ["gluten", "soya", "sesame", "celery", "sulphites"], "tags": [], "station": "wok", "modifierGroupIds": ["mg-spice", "mg-extras", "mg-leaveout"] },
+    { "id": "item-nb-katsu", "categoryId": "cat-curry", "name": "21 chicken katsu curry", "description": "Breadcrumbed chicken, curry sauce, rice, side salad.", "priceInMinorUnits": 1395, "available": true,
+      "kcal": 1050, "allergens": ["gluten", "eggs", "milk", "soya", "mustard", "celery"], "tags": [], "station": "grill", "modifierGroupIds": ["mg-sauce", "mg-base"] },
+    { "id": "item-nb-potatokatsu", "categoryId": "cat-curry", "name": "22 sweet potato katsu curry", "description": "Breadcrumbed sweet potato, curry sauce, rice, side salad.", "priceInMinorUnits": 1250, "available": true,
+      "kcal": 920, "allergens": ["gluten", "soya", "mustard", "celery"], "tags": ["vegan", "vegetarian"], "station": "grill", "modifierGroupIds": ["mg-sauce", "mg-base"] },
+    { "id": "item-nb-yakisoba", "categoryId": "cat-wok", "name": "31 chicken yaki soba", "description": "Wok-fried noodles, chicken, egg, peppers, spring onion.", "priceInMinorUnits": 1295, "available": true,
+      "kcal": 720, "allergens": ["gluten", "eggs", "soya", "sesame", "fish"], "tags": [], "station": "wok", "modifierGroupIds": ["mg-spice", "mg-extras", "mg-leaveout"] },
+    { "id": "item-nb-donburi", "categoryId": "cat-wok", "name": "32 salmon teriyaki rice bowl", "description": "Glazed salmon on rice with greens and sesame.", "priceInMinorUnits": 1550, "available": true,
+      "kcal": 680, "allergens": ["fish", "soya", "sesame", "gluten"], "tags": [], "station": "grill", "modifierGroupIds": ["mg-leaveout"] },
+    { "id": "item-nb-udon", "categoryId": "cat-wok", "name": "33 vegetable yaki udon", "description": "Thick wok-fried noodles, mushroom, greens, carrot.", "priceInMinorUnits": 1195, "available": true,
+      "kcal": 610, "allergens": ["gluten", "soya", "sesame"], "tags": ["vegan", "vegetarian"], "station": "wok", "modifierGroupIds": ["mg-spice", "mg-extras", "mg-leaveout"] },
+    { "id": "item-nb-mochi", "categoryId": "cat-sweet", "name": "41 mochi ice cream", "description": "Three pieces of soft rice-dough ice cream.", "priceInMinorUnits": 595, "available": true,
+      "kcal": 240, "allergens": ["milk", "soya"], "tags": ["vegetarian"], "station": "cold", "modifierGroupIds": ["mg-mochi"] },
+    { "id": "item-nb-cheesecake", "categoryId": "cat-sweet", "name": "42 yuzu cheesecake", "description": "Baked cheesecake with yuzu citrus.", "priceInMinorUnits": 650, "available": false,
+      "kcal": 380, "allergens": ["gluten", "eggs", "milk"], "tags": ["vegetarian"], "station": "cold", "modifierGroupIds": [] },
+    { "id": "item-nb-greentea", "categoryId": "cat-drinks", "name": "51 green tea", "description": "Free refills, just ask.", "priceInMinorUnits": 225, "available": true,
+      "kcal": 2, "allergens": [], "tags": ["vegan", "vegetarian"], "station": "bar", "modifierGroupIds": [] },
+    { "id": "item-nb-juice", "categoryId": "cat-drinks", "name": "52 apple & ginger juice", "description": "Pressed apple, fresh ginger, lime.", "priceInMinorUnits": 450, "available": true,
+      "kcal": 150, "allergens": [], "tags": ["vegan", "vegetarian"], "station": "bar", "modifierGroupIds": ["mg-ice"] },
+    { "id": "item-nb-water", "categoryId": "cat-drinks", "name": "53 sparkling water", "description": "330ml bottle.", "priceInMinorUnits": 250, "available": true,
+      "kcal": 0, "allergens": [], "tags": ["vegan", "vegetarian"], "station": "bar", "modifierGroupIds": [] }
+  ],
+  "tables": [
+    { "id": "T01", "displayName": "Bench 1", "seats": 8, "active": true },
+    { "id": "T02", "displayName": "Bench 2", "seats": 8, "active": true },
+    { "id": "T03", "displayName": "Bench 3", "seats": 8, "active": true },
+    { "id": "T04", "displayName": "Table 4", "seats": 4, "active": true },
+    { "id": "T05", "displayName": "Table 5", "seats": 4, "active": true },
+    { "id": "T06", "displayName": "Table 6", "seats": 2, "active": true },
+    { "id": "T07", "displayName": "Window counter", "seats": 6, "active": true }
+  ]
+}

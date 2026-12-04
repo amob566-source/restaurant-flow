@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Menu · Order at your table</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Sora:wght@600;700&display=swap">
+<link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<header class="cust-header">
+  <div class="top">
+    <div class="brandmark" id="rest-name">Menu</div>
+    <div class="cust-actions">
+      <a class="btn btn-plain btn-sm hidden" id="bill-link" href="#"><span data-icon="receipt"></span>Your bill</a>
+      <button class="btn btn-plain btn-sm hidden" id="call-btn" type="button"><span data-icon="hand"></span>Call a server</button>
+      <span class="table-pill hidden" id="table-pill"></span>
+    </div>
+  </div>
+  <nav class="cat-pills hidden" id="cat-pills" aria-label="Menu categories"></nav>
+</header>
+
+<section class="hero hidden" id="hero" aria-label="Welcome">
+  <div class="hero-card">
+    <p class="hero-kicker" id="hero-table"></p>
+    <h1>Order from your seat</h1>
+    <p class="muted" id="hero-sub">Pick your food, we bring it to you.</p>
+  </div>
+  <img class="hero-dish a" src="/img/dishes/item-burger.jpg" alt="">
+  <img class="hero-dish b" src="/img/dishes/item-lemonade.jpg" alt="">
+  <img class="hero-dish c" src="/img/dishes/item-toffee.jpg" alt="">
+</section>
+
+<main class="cust-main" id="main">
+  <div class="state" id="loading"><div class="spinner"></div>Loading the menu…</div>
+</main>
+
+<div class="basket-bar hidden" id="basket-bar">
+  <button class="btn btn-lg" id="basket-btn" type="button">
+    <span><span data-icon="bag"></span> View order <span class="count-chip" id="basket-count">0</span></span>
+    <span id="basket-total">£0.00</span>
+  </button>
+</div>
+
+<!-- Filters -->
+<dialog id="filter-dlg" aria-labelledby="filter-title">
+  <form id="filter-form">
+    <div class="dlg-body">
+      <div class="dlg-head">
+        <div><h2 id="filter-title">Allergens &amp; diet</h2>
+          <p class="muted small">Hide dishes that contain an allergen. Always tell your server about allergies too.</p></div>
+        <button class="icon-btn" type="button" data-close aria-label="Close">×</button>
+      </div>
+      <fieldset class="chip-set">
+        <legend>Diet</legend>
+        <label class="chip-check"><input type="checkbox" name="diet" value="vegetarian"><span>Vegetarian</span></label>
+        <label class="chip-check"><input type="checkbox" name="diet" value="vegan"><span>Vegan</span></label>
+      </fieldset>
+      <fieldset class="chip-set">
+        <legend>Hide dishes containing</legend>
+        <div id="filter-allergens"></div>
+      </fieldset>
+    </div>
+    <div class="dlg-actions">
+      <button class="btn btn-plain" type="button" id="filter-clear">Clear</button>
+      <button class="btn btn-lg" type="submit">Show dishes</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Add dish -->
+<dialog id="item-dlg" aria-labelledby="item-dlg-title">
+  <form method="dialog" id="item-form">
+    <div class="dlg-body">
+      <img class="dlg-photo" id="item-dlg-img" src="/img/dishes/default.svg" alt="">
+      <div class="dlg-head">
+        <div>
+          <h2 id="item-dlg-title"></h2>
+          <p class="muted" id="item-dlg-desc"></p>
+          <p class="small item-facts" id="item-dlg-price"></p>
+          <p class="small allergen-line" id="item-dlg-allergens"></p>
+        </div>
+        <button class="icon-btn" type="button" data-close aria-label="Close">×</button>
+      </div>
+      <div id="item-options"></div>
+      <div class="field">
+        <label>Quantity</label>
+        <div class="stepper">
+          <button type="button" id="qty-minus" aria-label="Decrease quantity">−</button>
+          <output id="qty-out" aria-live="polite">1</output>
+          <button type="button" id="qty-plus" aria-label="Increase quantity">+</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="item-note">Note for the kitchen <span class="muted">(optional)</span></label>
+        <textarea id="item-note" maxlength="140" placeholder="e.g. sauce on the side"></textarea>
+        <p class="hint">Allergies: please answer the allergy question when you order and tell your server.</p>
+      </div>
+      <p class="notice notice-error hidden" id="item-error" role="alert"></p>
+    </div>
+    <div class="dlg-actions">
+      <button class="btn btn-lg" type="submit" id="item-add-btn">Add to order</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Cart / review -->
+<dialog id="cart-dlg" aria-labelledby="cart-dlg-title">
+  <div class="dlg-body">
+    <div class="dlg-head">
+      <div>
+        <h2 id="cart-dlg-title">Your order</h2>
+        <p class="muted" id="cart-table"></p>
+      </div>
+      <button class="icon-btn" type="button" data-close aria-label="Close">×</button>
+    </div>
+    <p class="notice notice-error hidden" id="cart-error" role="alert"></p>
+    <div id="cart-lines"></div>
+    <div class="totals"><span>Total</span><span id="cart-total"></span></div>
+    <p class="hint" id="cart-pay-hint">Nothing to pay now. It goes on your table's bill and you pay at the end.</p>
+  </div>
+  <div class="dlg-actions">
+    <button class="btn btn-plain" type="button" data-close>Keep browsing</button>
+    <button class="btn btn-lg" type="button" id="review-btn">Review order</button>
+  </div>
+</dialog>
+
+<!-- Allergy question: asked before the first order from this phone -->
+<dialog id="allergy-dlg" aria-labelledby="allergy-title" data-sticky>
+  <form id="allergy-form">
+    <div class="dlg-body">
+      <h2 id="allergy-title">Before you order</h2>
+      <p style="margin:8px 0 14px">Does anyone in your group have a <strong>food allergy or intolerance</strong>?</p>
+      <div class="radio-row allergy-choice">
+        <label><input type="radio" name="has" value="no"> No allergies</label>
+        <label><input type="radio" name="has" value="yes"> Yes</label>
+      </div>
+      <div id="allergy-detail" class="hidden" style="margin-top:14px">
+        <fieldset class="chip-set">
+          <legend>Which allergens?</legend>
+          <div id="allergy-list"></div>
+        </fieldset>
+        <div class="field">
+          <label for="allergy-note">Anything else we should know? <span class="muted">(optional)</span></label>
+          <input id="allergy-note" type="text" maxlength="200" placeholder="e.g. severe, or coeliac">
+        </div>
+        <p class="notice notice-allergy">A server will come to your table to check your order with you before it goes to the kitchen.</p>
+      </div>
+      <p class="notice notice-error hidden" id="allergy-error" role="alert" style="margin-top:12px"></p>
+    </div>
+    <div class="dlg-actions">
+      <button class="btn btn-plain" type="button" data-close>Go back</button>
+      <button class="btn btn-lg" type="submit">Continue</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Confirm -->
+<dialog id="confirm-dlg" aria-labelledby="confirm-title">
+  <div class="dlg-body">
+    <h2 id="confirm-title">Send this order?</h2>
+    <div style="margin-top:8px" id="confirm-summary"></div>
+    <p class="notice notice-error hidden" id="confirm-error" role="alert" style="margin-top:12px"></p>
+  </div>
+  <div class="dlg-actions">
+    <button class="btn btn-plain" type="button" data-close>Go back</button>
+    <button class="btn btn-lg" type="button" id="place-btn">Send order</button>
+  </div>
+</dialog>
+
+<script src="/shared/money.js"></script>
+<script src="/shared/status.js"></script>
+<script src="/shared/allergens.js"></script>
+<script src="/js/art.js"></script>
+<script src="/js/common.js"></script>
+<script src="/js/dish-picker.js"></script>
+<script src="/js/menu.js"></script>
+</body>
+</html>

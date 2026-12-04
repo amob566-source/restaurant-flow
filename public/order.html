@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Your table</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Sora:wght@600;700&display=swap">
+<link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<header class="cust-header" style="padding-bottom:10px">
+  <div class="top">
+    <div class="brandmark" id="rest-name">Your table</div>
+    <span class="table-pill hidden" id="table-pill"></span>
+  </div>
+</header>
+<main class="cust-main" id="main" style="padding-bottom:32px">
+  <div class="state"><div class="spinner"></div>Loading your order…</div>
+</main>
+<!-- Pay from your phone. DEMO: no payment provider, no card details, no real money. -->
+<dialog id="pay-dlg" aria-labelledby="pay-title" data-sticky>
+  <div>
+    <!-- step 1: how much -->
+    <form id="pay-step-amount">
+      <div class="dlg-body">
+        <div class="dlg-head"><h2 id="pay-title">Pay your bill</h2><button class="icon-btn" type="button" data-close aria-label="Close">×</button></div>
+        <p class="pay-left">Left to pay <strong id="pay-left"></strong></p>
+        <fieldset class="pay-block">
+          <legend>How much are you paying?</legend>
+          <label class="pay-opt"><input type="radio" name="howmuch" value="all" checked> <span>The whole bill <strong id="pay-all-amt"></strong></span></label>
+          <label class="pay-opt"><input type="radio" name="howmuch" value="split"> <span>Split equally</span>
+            <span class="stepper" style="margin-left:auto"><button type="button" id="pay-split-minus" aria-label="Fewer people">−</button><output id="pay-split-n">2</output><button type="button" id="pay-split-plus" aria-label="More people">+</button></span></label>
+          <p class="small muted pay-split-hint" id="pay-split-hint"></p>
+          <label class="pay-opt"><input type="radio" name="howmuch" value="custom"> <span>Another amount</span>
+            <input type="text" inputmode="decimal" id="pay-custom" placeholder="0.00" aria-label="Amount in pounds" class="pay-custom"></label>
+        </fieldset>
+        <fieldset class="pay-block">
+          <legend>Add a tip? <span class="muted small">(optional)</span></legend>
+          <div class="seg pay-tips" id="pay-tips" role="group" aria-label="Tip"></div>
+          <input type="text" inputmode="decimal" id="pay-tip-custom" placeholder="Tip in £, e.g. 2.00" aria-label="Tip in pounds" class="pay-custom hidden" style="margin-top:8px">
+        </fieldset>
+        <div class="totals"><span>You pay</span><span id="pay-total"></span></div>
+        <p class="notice notice-error hidden" id="pay-error" role="alert"></p>
+      </div>
+      <div class="dlg-actions">
+        <button class="btn btn-plain" type="button" data-close>Cancel</button>
+        <button class="btn btn-lg" type="submit">Continue</button>
+      </div>
+    </form>
+    <!-- step 2: pretend payment page -->
+    <div id="pay-step-provider" class="hidden">
+      <div class="dlg-body">
+        <div class="demo-pay-banner">DEMO PAYMENT · no real money is taken</div>
+        <p class="muted small" style="margin-top:12px">In the real version this step is the payment provider's secure page (for example Stripe). Card details go to the provider and never reach the restaurant's system.</p>
+        <p class="pay-big" id="pay-big"></p>
+        <div class="pay-methods">
+          <button class="btn btn-lg btn-block" type="button" data-demo-pay="wallet">Pay with phone wallet (demo)</button>
+          <button class="btn btn-outline btn-lg btn-block" type="button" data-demo-pay="card">Pay by card (demo)</button>
+        </div>
+        <p class="notice notice-error hidden" id="pay-error2" role="alert" style="margin-top:12px"></p>
+      </div>
+      <div class="dlg-actions"><button class="btn btn-plain" type="button" id="pay-back">Back</button></div>
+    </div>
+    <!-- step 3: processing / done -->
+    <div id="pay-step-done" class="hidden">
+      <div class="dlg-body" style="text-align:center" aria-live="polite" id="pay-done-body"></div>
+      <div class="dlg-actions"><button class="btn btn-lg" type="button" data-close id="pay-done-btn">Done</button></div>
+    </div>
+  </div>
+</dialog>
+<script src="/shared/money.js"></script>
+<script src="/shared/status.js"></script>
+<script src="/shared/allergens.js"></script>
+<script src="/js/art.js"></script>
+<script src="/js/common.js"></script>
+<script src="/js/order.js"></script>
+</body>
+</html>

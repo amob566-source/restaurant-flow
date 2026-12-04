@@ -1,0 +1,7 @@
+.env
+data/
+data-noodle/
+node_modules/
+.DS_Store
+.test-data/
+.test-data-classic/
