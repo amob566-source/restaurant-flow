@@ -176,6 +176,22 @@
     return c.includes('unknown') ? 'allergens not entered' : 'contains ' + Allergens.names(c).join(', ');
   }
 
+  // Short alert sound. Browsers only allow sound after the user has tapped something on the page.
+  let audioCtx = null;
+  function beep(freq, times) {
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      for (let k = 0; k < (times || 2); k += 1) {
+        const t = k * 0.25;
+        const o = audioCtx.createOscillator(); const g = audioCtx.createGain();
+        o.frequency.value = freq || 880; o.connect(g); g.connect(audioCtx.destination);
+        g.gain.setValueAtTime(0.2, audioCtx.currentTime + t);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + t + 0.2);
+        o.start(audioCtx.currentTime + t); o.stop(audioCtx.currentTime + t + 0.2);
+      }
+    } catch { /* audio not available */ }
+  }
+
   // Close <dialog>s on backdrop click or [data-close]
   function wireDialogs(root) {
     (root || document).querySelectorAll('dialog').forEach((d) => {
@@ -189,6 +205,6 @@
 
   window.RF = {
     esc, api, toast, uuid, clock, ago, minutesSince, statusBadge, storageGet, storageSet, staffGate, longPoll, setConn,
-    kcal, dietTags, allergenText, allergenConflicts, conflictText, wireDialogs,
+    kcal, dietTags, allergenText, allergenConflicts, conflictText, wireDialogs, beep,
   };
 })();

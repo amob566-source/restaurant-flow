@@ -178,6 +178,17 @@ async function mainFlow() {
   check('takeaway order marked as counter', r.data.order.source === 'counter');
 
   console.log('Admin');
+  r = await call('GET', '/api/menu');
+  const st0 = r.data.stations;
+  r = await call('PUT', '/api/admin/stations', { stations: st0.filter((x) => x.id !== 'wok') });
+  check('a kitchen section with dishes cannot be removed', r.status === 409, r.data);
+  r = await call('PUT', '/api/admin/stations', { stations: st0.map((x) => (x.id === 'bar' ? { id: 'bar', name: 'drinks bar' } : x)).concat([{ name: 'Pastry' }]) });
+  const pastry = r.data.stations && r.data.stations.find((x) => x.name === 'Pastry');
+  check('sections can be renamed and added', r.status === 200 && r.data.stations.find((x) => x.id === 'bar').name === 'drinks bar' && pastry && pastry.id === 'pastry', r.data);
+  r = await call('PUT', '/api/admin/stations', { stations: st0.concat([{ name: 'WOK & noodles' }]) });
+  check('duplicate section names refused', r.status === 400);
+  r = await call('PUT', '/api/admin/stations', { stations: st0 });
+  check('an unused section can be removed', r.status === 200 && r.data.stations.length === st0.length);
   r = await call('POST', '/api/admin/modifier-groups', { name: 'size', min: 1, max: 1, options: [{ name: 'regular', priceDelta: 0 }, { name: 'large', priceDelta: 150 }] });
   check('option group created', r.status === 201 && r.data.group.options.length === 2);
   r = await call('POST', '/api/admin/modifier-groups', { name: 'bad', min: 3, max: 1, options: [{ name: 'x' }] });

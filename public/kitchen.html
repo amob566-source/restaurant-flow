@@ -24,9 +24,11 @@
       <button type="button" data-view="active" aria-pressed="true">To cook</button>
       <button type="button" data-view="done" aria-pressed="false">Recently done</button>
     </div>
+    <button class="btn btn-plain k-sound" id="k-sound" type="button" aria-pressed="false">Sound off</button>
     <span class="conn" id="conn">Connecting…</span>
   </header>
-  <p class="k-help">Tap a dish when it's ready to go out. It goes to the pass straight away, so it doesn't wait for the rest of the table. Tap <strong>All ready</strong> to clear a ticket.</p>
+  <h2 class="k-section" id="k-section"></h2>
+  <p class="k-help" id="k-help"></p>
   <main id="board"><div class="state"><div class="spinner"></div>Loading orders…</div></main>
 </div>
 <script src="/shared/money.js"></script>

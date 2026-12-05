@@ -22,6 +22,7 @@
   <div class="tabs" role="tablist">
     <button class="tab" role="tab" aria-selected="true" data-tab="menu"><span data-icon="dish"></span>Menu</button>
     <button class="tab" role="tab" aria-selected="false" data-tab="options"><span data-icon="sliders"></span>Dish options</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="kitchen"><span data-icon="chef"></span>Kitchen sections</button>
     <button class="tab" role="tab" aria-selected="false" data-tab="tables"><span data-icon="qr"></span>Tables &amp; QR codes</button>
     <button class="tab" role="tab" aria-selected="false" data-tab="settings"><span data-icon="sliders"></span>Settings</button>
   </div>
@@ -51,6 +52,25 @@
         <div class="toolbar"><h2>Dish options</h2><span class="spacer"></span><button class="btn" type="button" id="add-group"><span data-icon="plus"></span>Add option group</button></div>
         <p class="muted small" style="margin-bottom:10px">Option groups like "spice level" or "add extras". Attach them to dishes in the dish editor. An option can cost extra and can add allergens (e.g. "add egg" adds egg).</p>
         <div id="group-list"></div>
+      </div>
+    </section>
+
+    <section id="panel-kitchen" class="hidden">
+      <div class="admin-section">
+        <h2>Kitchen sections</h2>
+        <p class="muted small" style="margin:4px 0 12px;max-width:760px">Each dish is cooked in one section (set it in the dish editor). When a guest or server orders,
+          every section sees only its own dishes and sends them to the pass as soon as they're done, so food doesn't wait for the rest of the table.
+          Open each section's screen on the tablet at that section.</p>
+        <form id="stations-form" class="panel" style="max-width:860px">
+          <table class="edit-table"><thead><tr><th>Section name</th><th>Dishes</th><th>Screen for this section</th><th></th></tr></thead>
+            <tbody id="station-rows"></tbody></table>
+          <div class="toolbar" style="margin-top:10px">
+            <button class="btn btn-plain" type="button" id="station-add">+ Add section</button>
+            <span class="spacer"></span>
+            <button class="btn" type="submit">Save sections</button>
+          </div>
+          <p class="notice notice-error hidden" id="stations-error" role="alert" style="margin-top:10px"></p>
+        </form>
       </div>
     </section>
 
@@ -103,10 +123,6 @@
             <p class="hint">Shows a "Pay now" button on the guest's bill. Real card payments need a payment provider account (e.g. Stripe), not set up yet.</p></div>
           <button class="btn" type="submit">Save settings</button>
         </form>
-      </div>
-      <div class="admin-section">
-        <h2>Kitchen stations</h2>
-        <p id="stations-info" class="muted"></p>
       </div>
       <div class="admin-section">
         <h2>System</h2>

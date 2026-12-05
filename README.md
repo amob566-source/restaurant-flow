@@ -27,7 +27,7 @@ npm start                # noodle-bar menu, teal look, on http://localhost:3000
 | Guest menu | http://localhost:3000/menu?table=T01 | phone | What a guest sees after scanning the QR code |
 | Table bill | `/order?id=…` (opens after ordering) | phone | Rounds, dish status, Pay now, call a server, ask for the bill |
 | Floor | http://localhost:3000/staff | handheld / iPad | Tables, guest orders to check, order pad, pass, payments |
-| Kitchen | http://localhost:3000/kitchen | tablet per station | Tickets by station, tap each dish when ready |
+| Kitchen | http://localhost:3000/kitchen | tablet per section | All sections, or one section with `/kitchen?station=wok` |
 | Admin | http://localhost:3000/admin | desktop | Dishes, allergens, calories, options, tables, QR codes |
 
 The terminal also prints the **Wi-Fi address** (e.g. `http://192.168.1.20:3000`). Phones and tablets on the same
@@ -40,7 +40,7 @@ Other commands:
 | `npm run reset-data` | Server stopped: delete the noodle demo data so the next start is fresh |
 | `npm run start:classic` | The older "Corner Kitchen" café demo on http://localhost:3001 (data in `data/`) |
 | `npm run reset-classic` | Delete the café demo data |
-| `npm test` | Starts a test server on port 3199 and runs 58 API checks (uses `.test-data/`, never your data) |
+| `npm test` | Starts a test server on port 3199 and runs 62 API checks (uses `.test-data/`, never your data) |
 | `npm run check` | Syntax check of the server files |
 
 ### Settings (`.env`)
@@ -65,9 +65,13 @@ Open the guest menu on a phone (or a narrow browser window) and the Floor and Ki
    Send it. The bill page shows "Waiting for a server".
 2. **Server checks it.** On `/staff` an alert says *Guest order to check · ALLERGY*. Open it: the allergy is at the
    top and the clashing dish is flagged. Talk to the table, then **Send to kitchen** (or remove a dish with a reason).
-3. **Kitchen cooks it.** On `/kitchen` choose a station (wok, grill, cold, drinks). Tap a dish when it's ready; it
-   goes to the pass straight away, without waiting for the rest of the table.
-4. **Server runs it.** On `/staff` → **Ready to serve**, tap **Served**.
+3. **Each kitchen section cooks its own dishes.** Open `/kitchen?station=wok`, `?station=grill`, `?station=cold` and
+   `?station=bar` on separate tablets (links are in Admin → Kitchen sections). Each section sees only its dishes, plus
+   what the other sections are doing for that table. Tap a dish when it's done, or **Send … dishes** for the whole
+   ticket: they go to the pass straight away, without waiting for the other sections. Turn on **Sound** to hear new
+   dishes arrive.
+4. **Server runs it.** On `/staff` → **Ready to serve** (it beeps when sound is on), each dish shows which section sent
+   it and how many are still cooking for the table. Take it out and tap **Served**.
 5. **Server takes an order.** On a free table tap **Seat**, choose the number of people and answer the allergy
    question. The order pad opens: type a dish number such as `02` and press Enter, or tap dishes. **Send to kitchen.**
 6. **Guest needs something.** On the guest bill page tap **Call a server** or **Ask for the bill**. It appears on the
@@ -89,7 +93,10 @@ Open the guest menu on a phone (or a narrow browser window) and the Floor and Ki
   the kitchen. Dishes with allergens not entered count as a clash and tell guests to ask staff.
 - **Calories** per dish and "Adults need around 2000 kcal a day", as required for large chains in England.
 - **Dish options** (spice level, extras, leave out, sauces) with prices and allergens, set up in Admin.
-- **Kitchen stations** and **dish-by-dish status**: to cook → ready → served, or removed with a reason.
+- **Kitchen sections:** the restaurant names its own sections in Admin (e.g. wok, grill, cold, drinks) and picks a
+  section for each dish. Each section has its own screen and sends its dishes to the pass as soon as they're done,
+  so guests get food as it's ready instead of waiting for the slowest dish.
+- **Dish-by-dish status:** to cook → ready (at the pass) → served, or removed with a reason.
 - **Call a server** and **Ask for the bill** from the guest's phone.
 - **Pay from your phone (demo):** guests pay all, an equal share or any amount, with an optional tip. A guest can't
   pay while a server still has to check their latest order. Each payment gets a reference, retries never pay twice,

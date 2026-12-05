@@ -772,3 +772,9 @@ body.kitchen .app-header { gap: 10px; }
 .btn-pay { margin-bottom: 0; }
 .alert-paid { background: var(--st-ready-bg); color: var(--st-ready-ink); }
 .flag-paid { background: var(--st-ready-bg); color: var(--st-ready-ink); }
+
+/* kitchen: one section per screen */
+.k-section { color: #F2F5F5; font: 700 1.5rem var(--font-display); padding: 12px 16px 0; text-transform: capitalize; }
+.k-sound { color: #F2F5F5; }
+body.kitchen .k-sound { background: transparent; border-color: #3A4444; }
+.k-others strong { color: #F2F5F5; font-weight: 600; }

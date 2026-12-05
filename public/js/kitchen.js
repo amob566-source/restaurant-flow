@@ -8,7 +8,12 @@
   const RECENT_MINUTES = 30;
 
   let view = 'active';
-  let station = storageGet('rf-station') || 'all';
+  // A section's own link (/kitchen?station=wok) opens this screen on that section and remembers it.
+  const fromUrl = new URLSearchParams(location.search).get('station');
+  if (fromUrl) storageSet('rf-station', fromUrl);
+  let station = fromUrl || storageGet('rf-station') || 'all';
+  let soundOn = storageGet('rf-k-sound') === true;
+  let seenTodo = null; // line ids already on screen, to beep only for new dishes
   let data = { orders: [], visits: [], menu: { stations: [] } };
   let poller = null;
   const busy = new Set();
@@ -29,8 +34,22 @@
   }
   $('stations').addEventListener('click', (e) => {
     const b = e.target.closest('[data-station]'); if (!b) return;
-    station = b.dataset.station; storageSet('rf-station', station); render();
+    station = b.dataset.station; storageSet('rf-station', station);
+    history.replaceState(null, '', station === 'all' ? '/kitchen' : '/kitchen?station=' + encodeURIComponent(station));
+    seenTodo = null; render();
   });
+  function renderSound() {
+    $('k-sound').innerHTML = (soundOn ? UI.icon('bell') + 'Sound on' : UI.icon('bellOff') + 'Sound off');
+    $('k-sound').setAttribute('aria-pressed', String(soundOn));
+  }
+  $('k-sound').onclick = () => { soundOn = !soundOn; storageSet('rf-k-sound', soundOn); renderSound(); if (soundOn) RF.beep(660); };
+  renderSound();
+  function checkNewDishes() {
+    const ids = new Set();
+    sentOrders().forEach((o) => o.items.forEach((l) => { if (l.status === 'todo' && inStation(l, station)) ids.add(l.id); }));
+    if (seenTodo && soundOn && [...ids].some((x) => !seenTodo.has(x))) RF.beep(660);
+    seenTodo = ids;
+  }
 
   const inStation = (l, st) => st === 'all' || l.station === st;
   const sentOrders = () => data.orders.filter((o) => o.status !== 'new' && o.status !== 'cancelled');
@@ -42,7 +61,7 @@
   function ticket(o, mode) {
     const mine = o.items.filter((l) => inStation(l, station) && l.status !== 'void');
     const removed = o.items.filter((l) => inStation(l, station) && l.status === 'void' && l.readyAt === null);
-    const others = o.items.filter((l) => !inStation(l, station) && l.status === 'todo');
+    const others = o.items.filter((l) => !inStation(l, station) && l.status !== 'void');
     const since = o.sentAt || o.createdAt;
     const mins = minutesSince(since);
     const todo = mine.filter((l) => l.status === 'todo');
@@ -65,18 +84,24 @@
             ${l.note ? `<span class="k-note">${UI.icon('alert')} ${esc(l.note)}</span>` : ''}
             ${c.length ? `<span class="k-conflict">${UI.icon('alert')} ${esc(conflictText(c))}</span>` : ''}
           </span>
-          <span class="k-state">${l.status === 'todo' ? (station === 'all' ? esc(stationName(l.station)) : '') : l.status === 'ready' ? '✓ ready' : '✔ served'}</span>
+          <span class="k-state">${l.status === 'todo' ? (station === 'all' ? esc(stationName(l.station)) : 'tap when done') : l.status === 'ready' ? '✓ at the pass' : '✔ served'}</span>
         </li>`;
       }).join('')}
       ${removed.map((l) => `<li class="k-line k-void"><span class="qty">${l.quantity}×</span><span class="k-name"><s>${esc(l.itemNameSnapshot)}</s> <span class="k-mods">REMOVED</span></span></li>`).join('')}
       </ul>
-      ${others.length ? `<p class="k-others">Also cooking: ${others.map((l) => `${l.quantity}× ${esc(l.itemNameSnapshot)} (${esc(stationName(l.station))})`).join(', ')}</p>` : ''}
-      ${mode === 'active' && todo.length ? `<button class="btn" data-bump ${busy.has(o.id) ? 'disabled' : ''}>${UI.statusIcon('ready')} All ready (${todo.reduce((s, l) => s + l.quantity, 0)})</button>` : ''}
+      ${others.length ? `<p class="k-others"><strong>Other sections:</strong> ${others.map((l) => `${l.quantity}× ${esc(l.itemNameSnapshot)} (${esc(stationName(l.station))}${l.status === 'todo' ? ', cooking' : ', ✓ sent'})`).join(' · ')}</p>` : ''}
+      ${mode === 'active' && todo.length ? `<button class="btn" data-bump ${busy.has(o.id) ? 'disabled' : ''}>${UI.statusIcon('ready')} ${station === 'all' ? 'All ready' : 'Send ' + esc(stationName(station)) + ' dishes'} (${todo.reduce((s, l) => s + l.quantity, 0)})</button>` : ''}
     </article>`;
   }
 
   function render() {
     renderStations();
+    const one = station !== 'all';
+    $('k-section').textContent = one ? stationName(station) + ' section' : '';
+    $('k-section').classList.toggle('hidden', !one);
+    $('k-help').innerHTML = one
+      ? "You only see this section’s dishes. Tap each dish when it’s done: it goes to the pass straight away for a server to take out, without waiting for the other sections."
+      : "Showing every section. Tap a dish when it’s ready: it goes to the pass straight away, so it doesn’t wait for the rest of the table. Tap a section above to see only its dishes.";
     const all = sentOrders().slice().sort((a, b) => (a.sentAt || a.createdAt).localeCompare(b.sentAt || b.createdAt));
     if (view === 'done') {
       const cutoff = Date.now() - RECENT_MINUTES * 60000;
@@ -132,7 +157,7 @@
     $('app').classList.remove('hidden');
     poller = longPoll(
       (since, signal) => api(`/api/staff/state${since ? '?since=' + since : ''}`, { signal }),
-      (d) => { data = d; render(); },
+      (d) => { data = d; render(); checkNewDishes(); },
       (ok) => setConn($('conn'), ok),
     );
     setInterval(() => { if (!busy.size) render(); }, 30000);

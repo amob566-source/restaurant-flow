@@ -12,7 +12,7 @@
 
   document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => {
     document.querySelectorAll('.tab').forEach((x) => x.setAttribute('aria-selected', String(x === t)));
-    ['menu', 'options', 'tables', 'settings'].forEach((n) => $('panel-' + n).classList.toggle('hidden', n !== t.dataset.tab));
+    ['menu', 'options', 'kitchen', 'tables', 'settings'].forEach((n) => $('panel-' + n).classList.toggle('hidden', n !== t.dataset.tab));
     if (t.dataset.tab === 'tables') renderQr();
   }));
 
@@ -26,7 +26,8 @@
     f.serviceNote.value = settings.serviceNote || '';
     f.demoNotice.value = settings.demoNotice || '';
     f.onlinePayment.value = settings.onlinePayment || 'demo';
-    $('stations-info').textContent = 'Kitchen screens can show one station each: ' + data.stations.map((x) => x.name).join(', ') + '. Each dish is sent to its station.';
+    stationDraft = data.stations.map((s) => ({ id: s.id, name: s.name }));
+    renderStations();
     render();
   }
   async function run(fn, msg) {
@@ -253,6 +254,39 @@
     const f = e.target;
     if (await run(() => api('/api/admin/tables', { method: 'POST', body: { id: f.elements.namedItem('id').value, displayName: f.displayName.value, seats: Number(f.seats.value || 4), active: true } }), 'Table added')) f.reset();
   });
+  // ---------- kitchen sections ----------
+  let stationDraft = [];
+  function renderStations() {
+    $('station-rows').innerHTML = stationDraft.map((s, i) => {
+      const n = s.id ? data.items.filter((it) => it.station === s.id).length : 0;
+      // the tablet at the section needs the Wi-Fi address, not localhost
+      const url = s.id ? baseUrl() + '/kitchen?station=' + encodeURIComponent(s.id) : '';
+      return `<tr>
+        <td><input type="text" maxlength="30" value="${esc(s.name)}" data-st-name="${i}" aria-label="Section name" required></td>
+        <td>${s.id ? n : '<span class="muted small">new</span>'}</td>
+        <td>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(url.replace(/^https?:\/\//, ''))}</a>` : '<span class="muted small">Save first</span>'}</td>
+        <td><button class="btn btn-plain btn-sm" type="button" data-st-del="${i}" ${n ? 'disabled title="Move its dishes to another section first"' : ''}>Remove</button></td>
+      </tr>`;
+    }).join('');
+  }
+  $('station-rows').addEventListener('input', (e) => { const i = e.target.dataset.stName; if (i !== undefined) stationDraft[+i].name = e.target.value; });
+  $('station-rows').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-st-del]'); if (!b) return;
+    stationDraft.splice(+b.dataset.stDel, 1); renderStations();
+  });
+  $('station-add').onclick = () => {
+    stationDraft.push({ id: '', name: '' }); renderStations();
+    const inputs = $('station-rows').querySelectorAll('input'); inputs[inputs.length - 1].focus();
+  };
+  $('stations-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    $('stations-error').classList.add('hidden');
+    try {
+      await api('/api/admin/stations', { method: 'PUT', body: { stations: stationDraft } });
+      toast('Kitchen sections saved'); await load();
+    } catch (err) { $('stations-error').textContent = err.message; $('stations-error').classList.remove('hidden'); }
+  });
+
   $('settings-form').addEventListener('submit', (e) => {
     e.preventDefault();
     const f = e.target;
@@ -286,7 +320,7 @@
       (info.lanUrls.length ? 'Addresses on this network: ' + info.lanUrls.map((u) => `<a href="#" data-use-url="${esc(u)}">${esc(u)}</a>`).join(', ') : '') +
       (info.publicBaseUrl ? ` · Configured PUBLIC_BASE_URL: <a href="#" data-use-url="${esc(info.publicBaseUrl)}">${esc(info.publicBaseUrl)}</a>` : '');
   }
-  $('base-url').addEventListener('input', () => { storageSet('rf-qr-base', $('base-url').value); renderQr(); });
+  $('base-url').addEventListener('input', () => { storageSet('rf-qr-base', $('base-url').value); renderQr(); renderStations(); });
   $('base-hint').addEventListener('click', (e) => {
     const a = e.target.closest('[data-use-url]'); if (!a) return;
     e.preventDefault(); $('base-url').value = a.dataset.useUrl; storageSet('rf-qr-base', a.dataset.useUrl); renderQr();
@@ -298,6 +332,7 @@
     $('app').classList.remove('hidden');
     info = await api('/api/admin/info');
     $('base-url').value = storageGet('rf-qr-base') || info.publicBaseUrl || info.lanUrls[0] || location.origin;
+    renderStations();
     $('sys-info').innerHTML = `Data file: <code>${esc(info.dataFile)}</code> · ${s.demoMode ? '<strong>Demo mode</strong> (no STAFF_PIN)' : 'Staff PIN enabled'}`;
     await load();
   }

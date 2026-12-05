@@ -431,6 +431,36 @@ async function handleApi(req, res, url) {
     store.commit();
     return send(res, 200, { settings: db.settings });
   }
+  // Kitchen sections (stations). The whole list is saved at once; a section can't be removed while dishes use it.
+  if (m === 'PUT' && p === '/api/admin/stations') {
+    const body = await readJson(req);
+    const list = Array.isArray(body.stations) ? body.stations : [];
+    if (!list.length) return fail(res, 400, 'Keep at least one kitchen section.');
+    if (list.length > 12) return fail(res, 400, 'Up to 12 kitchen sections.');
+    const out = [];
+    for (const s of list) {
+      const name = orders.cleanText(s && s.name, 30);
+      if (!name) return fail(res, 400, 'Every kitchen section needs a name.');
+      if (out.some((x) => x.name.toLowerCase() === name.toLowerCase())) return fail(res, 400, `"${name}" is in the list twice.`);
+      let id = s && typeof s.id === 'string' && db.settings.stations.some((x) => x.id === s.id) ? s.id : '';
+      if (!id) {
+        const base = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 20) || 'section';
+        id = base;
+        for (let n = 2; out.some((x) => x.id === id) || db.settings.stations.some((x) => x.id === id); n += 1) id = base + '-' + n;
+      }
+      out.push({ id, name });
+    }
+    const removed = db.settings.stations.filter((s) => !out.some((x) => x.id === s.id));
+    for (const s of removed) {
+      const used = db.items.filter((i) => i.station === s.id);
+      if (used.length) {
+        return fail(res, 409, `Move ${used.length} dish${used.length === 1 ? '' : 'es'} (e.g. ${used[0].name}) to another section before removing "${s.name}".`);
+      }
+    }
+    db.settings.stations = out;
+    store.commit();
+    return send(res, 200, { stations: out });
+  }
   if (m === 'POST' && p === '/api/admin/categories') {
     const v = menu.validateCategory(await readJson(req));
     if (v.error) return fail(res, 400, v.error);

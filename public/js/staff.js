@@ -591,11 +591,12 @@
       <div class="round-head"><strong>${esc(g.v.label)}</strong>
         ${g.v.allergy.hasAllergy ? `<span class="flag flag-allergy">${icon('alert')} ${esc(allergyLabel(g.v.allergy))}</span>` : ''}
         <span class="spacer"></span>
+        ${g.v.totals.cooking ? `<span class="muted small">${g.v.totals.cooking} more still cooking</span>` : '<span class="muted small">last dishes for this table</span>'}
         <button class="btn btn-sm" data-serve-all="${g.v.id}">All served</button></div>
       <ul class="lines">${g.lines.map(({ o, l }) => `<li class="line">
         ${dish(l.menuItemId, 'mini')}<span class="qty">${l.quantity}×</span>
         <span class="grow"><strong>${esc(l.itemNameSnapshot)}</strong>${l.modifiers.length ? `<span class="mods">${esc(DishPicker.modsText(l.modifiers))}</span>` : ''}</span>
-        <span class="muted small">${minutesSince(l.readyAt)} min</span>
+        <span class="muted small">from ${esc(stationName(l.station))} · ${minutesSince(l.readyAt)} min</span>
         <button class="btn btn-sm" data-pass-serve="${o.id}|${l.id}" ${busy.has(o.id + l.id) ? 'disabled' : ''}>Served</button></li>`).join('')}</ul>
     </section>`).join('') || '<div class="state"><h2>Nothing waiting</h2><p>Dishes appear here as soon as the kitchen marks them ready.</p></div>';
   }
@@ -676,6 +677,8 @@
       (data) => {
         state = data;
         const ids = new Set(alertList().map((a) => a.id));
+        // a section sending dishes to the pass also beeps, so servers take them out while hot
+        state.orders.forEach((o) => o.items.forEach((l) => { if (l.status === 'ready') ids.add('p' + l.id); }));
         if (seen && [...ids].some((id) => !seen.has(id))) beep();
         seen = new Set([...(seen || []), ...ids]);
         renderAll();
